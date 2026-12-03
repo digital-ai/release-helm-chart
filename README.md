@@ -10,8 +10,8 @@ Additional documentation can be found by this link:
 
 ## Prerequisites
 
-- Kubernetes 1.20+
-- Helm 3.2.0+
+- Kubernetes 1.23+ (see `kubeVersion` in `Chart.yaml`)
+- Helm 3.2.0+ (the build uses Helm 4.3.1)
 
 ## Minimal configuration for the K3D cluster
 
@@ -44,7 +44,7 @@ helm dependency update .
 helm install dair . -n digitalai --create-namespace --values tests/values/basic.yaml --values tests/values/openshift-route.yaml
 ```
 
-Note: The installation uses storageClass `gp2`, change the name in the `tests/values/aws.yaml` if you need something else.
+Note: `tests/values/openshift-route.yaml` does not set a storageClass, the cluster default is used (`tests/values/openshift.yaml` sets `gp2`).
 The installation is setting the route hostname, change the value of the hostname for the specific setup on the cluster.
 
 On finish of the last command you will see information about helm release.
@@ -59,10 +59,22 @@ helm delete dair -n digitalai
 The command removes all the Kubernetes components associated with the chart and deletes the release.
 Uninstalling the chart will not remove the PVCs, you need to delete them manually.
 
-To delete all resources with one command (if in the namespace is only release-runner installed) you can delete namespace with:
+To delete all resources with one command (if in the namespace is only Release installed) you can delete namespace with:
 ```shell
 kubectl delete namespace digitalai
 ```
+
+## Development
+
+Requires JDK 21 and Docker (Gradle wrapper builds, Helm is downloaded by the build):
+
+```shell
+./gradlew runHelmLint            # helm lint
+./gradlew runHelmUnitTestDocker  # helm-unittest suites in tests/unit (use runHelmUnitTest for a local helm)
+./gradlew buildReadmeDocker      # regenerate/validate the Parameters tables from values.yaml
+```
+
+Parameters are documented in `values.yaml` with `@param` comments; update the tables below by regenerating them rather than by hand.
 
 ## Parameters
 
